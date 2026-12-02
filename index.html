@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dragon Isle</title>
+  <style>
+    :root{--ink:#18304a;--gold:#ffc94a;--panel:rgba(255,255,255,.92)}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:linear-gradient(#72cff5 0 57%,#63bd55 57%);min-height:100vh;overflow-x:hidden}
+    header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:rgba(20,54,88,.92);color:white;box-shadow:0 3px 15px #234}
+    .brand{font-size:24px;font-weight:900;letter-spacing:1px}.stats{display:flex;gap:10px}.pill{background:#ffffff18;border:1px solid #ffffff30;border-radius:20px;padding:8px 12px;font-weight:800}
+    main{max-width:1100px;margin:auto;padding:20px}.top{display:grid;grid-template-columns:1fr 280px;gap:18px}.island{height:330px;border:8px solid #9a6841;border-radius:48%;background:radial-gradient(circle at 30% 40%,#b8eb6d 0 12%,transparent 13%),linear-gradient(135deg,#75c854,#57a943);position:relative;box-shadow:0 14px 30px #226;overflow:hidden}
+    .island:before{content:"";position:absolute;width:110px;height:90px;left:45%;top:42%;border-radius:50%;background:#e9d7a1;box-shadow:inset 0 -8px #d1b879}.egg{position:absolute;width:58px;height:74px;border-radius:50% 50% 48% 48%;background:linear-gradient(135deg,#fff,#c9f7ff);border:4px solid white;box-shadow:0 8px 12px #357;cursor:pointer;transition:.2s}.egg:hover{transform:translateY(-5px) scale(1.05)}
+    #egg1{left:47%;top:44%}.shine{width:16px;height:25px;background:white;border-radius:50%;position:absolute;left:12px;top:10px;transform:rotate(35deg);opacity:.7}
+    .panel{background:var(--panel);border-radius:18px;padding:16px;box-shadow:0 8px 20px #356}.panel h2{margin:0 0 12px}.inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.card{background:white;border:2px solid #d9e8ef;border-radius:14px;padding:10px;text-align:center;cursor:pointer}.card:hover{border-color:#50acd8;transform:translateY(-2px)}.dragon{font-size:52px}.card b{display:block;margin-top:5px}
+    .bottom{margin-top:18px}.action{border:0;border-radius:12px;background:#ffb52e;color:#553800;font-weight:900;padding:12px 16px;cursor:pointer;box-shadow:0 4px #c77b16}.action:disabled{filter:grayscale(.7);cursor:not-allowed}.progress{height:12px;border-radius:10px;background:#cfe0e8;margin:10px 0;overflow:hidden}.bar{height:100%;width:0;background:#4fc65a;transition:.3s}
+    .toast{position:fixed;right:20px;bottom:20px;background:#18304a;color:white;padding:12px 18px;border-radius:12px;opacity:0;transform:translateY(15px);transition:.3s}.toast.show{opacity:1;transform:none}
+    @media(max-width:760px){.top{grid-template-columns:1fr}.island{height:300px}.inventory{grid-template-columns:repeat(2,1fr)}header{padding:8px}.brand{font-size:19px}}
+  </style>
+</head>
+<body>
+<header><div class="brand">🐲 DRAGON ISLE</div><div class="stats"><div class="pill">💰 <span id="gold">240</span></div><div class="pill">🍎 <span id="food">12</span></div></div></header>
+<main>
+  <section class="top">
+    <div class="island"><div class="egg" id="egg1" title="Nhấn để ấp trứng"><div class="shine"></div></div></div>
+    <aside class="panel"><h2>🐉 Rồng của bạn</h2><div class="inventory">
+      <div class="card" data-name="Rồng Lá"><div class="dragon">🌿🐉</div><b>Rồng Lá</b><small>Cấp 1</small></div>
+      <div class="card" data-name="Rồng Nước"><div class="dragon">💧🐲</div><b>Rồng Nước</b><small>Cấp 1</small></div>
+      <div class="card locked" data-name="Trứng bí mật"><div class="dragon">🥚</div><b>Bí mật</b><small>Đang ấp</small></div>
+    </div></aside>
+  </section>
+  <section class="panel bottom"><h2>Hòn đảo & nhiệm vụ</h2><div class="progress"><div class="bar" id="bar"></div></div><button class="action" id="feed">Cho ăn (-2 🍎)</button> <button class="action" id="collect">Thu thập vàng</button></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const state=JSON.parse(localStorage.getItem('dragon-isle')||'null')||{gold:240,food:12,progress:0};
+const gold=document.querySelector('#gold'),food=document.querySelector('#food'),bar=document.querySelector('#bar'),toast=document.querySelector('#toast');
+function save(){localStorage.setItem('dragon-isle',JSON.stringify(state));render()} function render(){gold.textContent=state.gold;food.textContent=state.food;bar.style.width=state.progress+'%'}
+function notify(s){toast.textContent=s;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800)}
+document.querySelector('#feed').onclick=()=>{if(state.food<2)return notify('Không đủ thức ăn!');state.food-=2;state.progress=Math.min(100,state.progress+10);save();notify('Rồng vừa ăn ngon lành!')};
+document.querySelector('#collect').onclick=()=>{const gain=15+Math.floor(Math.random()*16);state.gold+=gain;save();notify('Thu thập +' + gain + ' vàng')};
+document.querySelector('#egg1').onclick=()=>{state.progress=Math.min(100,state.progress+5);state.gold+=3;save();notify('Trứng rung lên! +3 vàng')};
+document.querySelectorAll('.card').forEach(c=>c.onclick=()=>notify(c.dataset.name));render();
+</script>
+</body>
+</html>
